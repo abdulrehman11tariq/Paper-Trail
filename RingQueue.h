@@ -64,7 +64,7 @@ public:
         return buffer[(head + i) % cap];
     }
 
-    int size() const {
+    int getSize() const {
         return size;
     }
 

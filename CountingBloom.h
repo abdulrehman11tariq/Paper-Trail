@@ -1,5 +1,4 @@
-#ifndef COUNTING_BLOOM_H
-#define COUNTING_BLOOM_H
+#pragma once
 
 #include <cstdint>
 #include <string>
@@ -10,7 +9,7 @@ class CountingBloom {
     uint64_t NumCounters;         // m
     int PosPerWord;               // k
     uint64_t nBytes;
-    unsigned char* counters;      // one byte per counter, value 0..15
+    unsigned char* data;      // one byte per counter, value 0..15
 
     uint64_t position(uint32_t h1, uint32_t h2, int i) const {
 
@@ -64,12 +63,12 @@ public:
 
         nBytes = (NumCounters + 1) / 2;          // 2 counters per byte
 
-        counters = new unsigned char[NumCounters]();
+        data = new unsigned char[nBytes]();
     
     }
 
     ~CountingBloom() { 
-        delete[] counters;
+        delete[] data;
     }
 
     // deleting copy const and = operator 
@@ -132,7 +131,7 @@ public:
         int c = 0;
         
         for (uint64_t i = 0; i < NumCounters; i++) 
-            if (getCounter(p) == 15) c++;
+            if (getCounter(i) == 15) c++;
     
         return c;
     
@@ -151,5 +150,3 @@ public:
     }
 
 };
-
-#endif
