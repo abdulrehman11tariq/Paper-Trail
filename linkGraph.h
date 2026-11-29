@@ -11,7 +11,7 @@ class LGArray {
 private:
 
     T* arr;
-    int cap; 
+    int cap;
     int count;      //idx
 
     void grow() {
@@ -20,7 +20,7 @@ private:
         T* newarr = new T[newCap];
 
         for (int i = 0; i < count; i++)            newarr[i] = arr[i];
-        
+
 
         delete[] arr;
         arr = newarr;
@@ -49,7 +49,7 @@ public:
 
     }
 
-    T& get(int i) { 
+    T& get(int i) {
         return arr[i];
     }
 
@@ -58,13 +58,13 @@ public:
 
     }
 
-    int size() const { 
+    int size() const {
         return count;
     }
 
-	int capacity() const {
-		return cap;
-	}
+    int capacity() const {
+        return cap;
+    }
 
     // removes item i and keeps the order of the rest
     void removeAt(int i) {
@@ -78,7 +78,7 @@ public:
 
     }
 
-    void clear() { 
+    void clear() {
         count = 0;
     }
 
@@ -97,7 +97,7 @@ struct Edge {
 
 struct Unresolved {
 
-	string path;  // ABSOLUTE path of the missing target...(used as the key in the path table)
+    string path;  // ABSOLUTE path of the missing target...(used as the key in the path table)
     int count;
 
     Unresolved() : count(0) {
@@ -147,7 +147,7 @@ private:
         for (int i = cap; i < newCap; i++) bigger[i] = nullptr;
 
         delete[] verts;
-        
+
         verts = bigger;
         cap = newCap;
 
@@ -159,7 +159,7 @@ private:
         for (int i = 0; i < list.size(); i++) {
 
             if (list.get(i).other == other) return i;
-        
+
         }
 
         return -1;
@@ -175,17 +175,17 @@ private:
 
             //creating new edge if doesn t exist
             Edge e;
-        
+
             e.other = other;        //id
             e.count = delta;
 
             list.push(e);
-        
+
         }
         else {
 
             list.get(idx).count += delta;
-        
+
         }
 
     }
@@ -195,11 +195,11 @@ private:
 
         int idx = findEdge(list, other);
 
-		// if the edge does not exist, do nothing
+        // if the edge does not exist, do nothing
         if (idx == -1) return;
 
         list.get(idx).count--;
-        
+
         if (list.get(idx).count <= 0) list.removeAt(idx);
 
     }
@@ -220,9 +220,9 @@ private:
         for (int i = 0; i < v->unresolved.size(); i++) {
 
             if (v->unresolved.get(i).path == path) return i;
-        
+
         }
-        
+
         return -1;
 
     }
@@ -236,16 +236,16 @@ private:
         if (idx == -1) {
 
             Unresolved u;
-            
+
             u.path = path;
             u.count = delta;
-        
+
             v->unresolved.push(u);
-        
+
         }
-        
+
         else {
-        
+
             v->unresolved.get(idx).count += delta;
         }
 
@@ -285,7 +285,7 @@ public:
     LinkGraph& operator=(const LinkGraph&) = delete;
 
 
-    
+
     bool hasVertex(int id) const {
 
         bool b = id >= 0 && id < cap && verts[id] != nullptr;
@@ -293,8 +293,8 @@ public:
 
     }
 
-    
-    int idLimit() const { 
+
+    int idLimit() const {
         return cap;
     }
 
@@ -317,22 +317,22 @@ public:
 
         // For each outgoing edge, erase this document from the target's in list
         for (int i = 0; i < v->out.size(); i++) {
-        
+
             int target = v->out.get(i).other;
-            
+
             if (target != id) eraseEdge(verts[target]->in, id);
-        
+
         }
 
         // sources that linked to it now have an unresolved link instead... (incoming are now unresolved)
         for (int i = 0; i < v->in.size(); i++) {
-            
+
             int src = v->in.get(i).other;
             if (src == id) continue;
-            
+
             eraseEdge(verts[src]->out, id);
             addUnresolved(verts[src], absPath, v->in.get(i).count);
-        
+
         }
 
         delete v;
@@ -345,8 +345,8 @@ public:
     void forkVertex(int srcId, int newId) {
 
         if (!hasVertex(srcId)) return;
-        else 
-        addVertex(newId);
+        else
+            addVertex(newId);
 
         Vertex* s = verts[srcId];
 
@@ -361,43 +361,43 @@ public:
     }
 
 
-   void addRef(int src, int dst, const string& absPath) {
+    void addRef(int src, int dst, const string& absPath) {
 
         if (!hasVertex(src)) return;
 
-		// id dst a doc add edge else unresolved
+        // id dst a doc add edge else unresolved
         else if (dst >= 0 && hasVertex(dst)) addEdge(src, dst, 1);
 
         else addUnresolved(verts[src], absPath, 1);
 
-   }
+    }
 
 
     // One token disappeared from saved text of src (same arguments as addRef).
-   void removeRef(int src, int dst, const string& absPath) {
+    void removeRef(int src, int dst, const string& absPath) {
 
         if (!hasVertex(src)) return;
 
         if (dst >= 0 && hasVertex(dst) && findEdge(verts[src]->out, dst) != -1) {
-           
+
             dropOne(verts[src]->out, dst);
             dropOne(verts[dst]->in, src);
 
             return;
-        
+
         }
 
         int idx = findUnresolved(verts[src], absPath);
 
         if (idx != -1) {
-        
+
             verts[src]->unresolved.get(idx).count--;
-        
+
             if (verts[src]->unresolved.get(idx).count <= 0) verts[src]->unresolved.removeAt(idx);
-        
+
         }
 
-   }
+    }
 
     // when doc restored, resolve unresolved links that point to it(abs path)
 
@@ -417,10 +417,10 @@ public:
                 if (v->unresolved.get(i).path == absPath) {
 
                     int c = v->unresolved.get(i).count;
-                
+
                     v->unresolved.removeAt(i);       // do not advance i
                     addEdge(src, newId, c);
-                
+
                 }
                 else {
                     i++;
@@ -432,26 +432,26 @@ public:
 
     }
 
-    int inCount(int id) const { 
-		bool b = hasVertex(id);
-		if (!b) return 0;
+    int inCount(int id) const {
+        bool b = hasVertex(id);
+        if (!b) return 0;
 
-		return verts[id]->in.size();
+        return verts[id]->in.size();
     }
 
 
-    int inAt(int id, int i) const { 
+    int inAt(int id, int i) const {
         return verts[id]->in.get(i).other;
     }
 
 
-    int outCount(int id) const { 
-		bool b = hasVertex(id);
+    int outCount(int id) const {
+        bool b = hasVertex(id);
 
-		if (!b) return 0;
+        if (!b) return 0;
 
-        else 
-			return verts[id]->out.size();
+        else
+            return verts[id]->out.size();
     }
 
     int outAt(int id, int i) const {
@@ -465,24 +465,24 @@ public:
         if (!hasVertex(src)) return 0;
 
         int idx = findEdge(verts[src]->out, dst);
-        
-		if (idx == -1) return 0;
 
-        else 
-			return verts[src]->out.get(idx).count;
+        if (idx == -1) return 0;
+
+        else
+            return verts[src]->out.get(idx).count;
 
     }
 
     // for "broken": print  <name> -> <path> (link)  or  (embed)
-    int unresolvedCount(int id) const { 
-	
+    int unresolvedCount(int id) const {
+
         bool b = hasVertex(id);
-		if (!b) return 0;
-        
+        if (!b) return 0;
+
         return verts[id]->unresolved.size();
     }
 
-    const string& unresolvedPath(int id, int i) const { 
+    const string& unresolvedPath(int id, int i) const {
         return verts[id]->unresolved.get(i).path;
     }
 
@@ -493,13 +493,13 @@ public:
 
             if (verts[id] != nullptr && verts[id]->in.size() == 0)
                 result.push(id);
-        
+
         }
 
     }
 
 
-	//stamp = counter , distance = depth from start, h = max depth, ids = visited vertices, dists = their distances
+    //stamp = counter , distance = depth from start, h = max depth, ids = visited vertices, dists = their distances
     void related(int start, int h, LGArray<int>& ids, LGArray<int>& dists) {
 
         if (!hasVertex(start) || h <= 0) return;
@@ -548,9 +548,9 @@ public:
 
             cyclePath.push(u);
             cyclePath.push(u);
-            
+
             return true;
-        
+
         }
 
         stampCounter++;
@@ -558,7 +558,7 @@ public:
 
         verts[v]->stamp = stampCounter;
         verts[v]->parent = -1;
-        
+
         st.push(v);
 
         while (!st.isEmpty()) {
@@ -578,7 +578,7 @@ public:
 
                     buildCyclePath(u, v);
                     return true;
-                
+
                 }
 
                 st.push(w);
@@ -591,14 +591,14 @@ public:
 
     }
 
-    int cyclePathSize() const { 
+    int cyclePathSize() const {
         return cyclePath.size();
     }
 
-    int cyclePathAt(int i) const { 
+    int cyclePathAt(int i) const {
         return cyclePath.get(i);
     }
-    
+
 
     //in ke out me out ka in hai??
     bool mirrorOk() const {
@@ -610,28 +610,28 @@ public:
             for (int i = 0; i < verts[a]->out.size(); i++) {
 
                 const Edge& e = verts[a]->out.get(i);
-                
-                if (e.count < 1 || !hasVertex(e.other)) 
+
+                if (e.count < 1 || !hasVertex(e.other))
                     return false;
-                
+
                 int j = findEdge(verts[e.other]->in, a);
-                
-                if (j == -1 || verts[e.other]->in.get(j).count != e.count) 
+
+                if (j == -1 || verts[e.other]->in.get(j).count != e.count)
                     return false;
-            
+
             }
 
             for (int i = 0; i < verts[a]->in.size(); i++) {
-               
+
                 const Edge& e = verts[a]->in.get(i);
-                if (e.count < 1 || !hasVertex(e.other)) 
+                if (e.count < 1 || !hasVertex(e.other))
                     return false;
-                
+
                 int j = findEdge(verts[e.other]->out, a);
-                
-                if (j == -1 || verts[e.other]->out.get(j).count != e.count) 
+
+                if (j == -1 || verts[e.other]->out.get(j).count != e.count)
                     return false;
-            
+
             }
 
         }
@@ -663,17 +663,17 @@ public:
             for (int i = 0; i < a->out.size(); i++) {
 
                 if (o.edgeCount(id, a->out.get(i).other) != a->out.get(i).count) return false;
-            
+
             }
 
             for (int i = 0; i < a->unresolved.size(); i++) {
 
                 int j = o.findUnresolved(b, a->unresolved.get(i).path);
-                
+
                 if (j == -1) return false;
-                if(b->unresolved.get(j).count != a->unresolved.get(i).count)
+                if (b->unresolved.get(j).count != a->unresolved.get(i).count)
                     return false;
-            
+
             }
 
         }
@@ -695,11 +695,11 @@ private:
 
             backwards.push(cur);
             cur = verts[cur]->parent;
-        
+
         }
 
         for (int i = backwards.size() - 1; i >= 0; i--) {
-        
+
             cyclePath.push(backwards.get(i));
         }
 
@@ -717,7 +717,7 @@ struct RefScanner {
         if (c >= 'a' && c <= 'z')                   return true;
         else if (c >= 'A' && c <= 'Z')              return true;
         else if (c >= '0' && c <= '9')              return true;
-        else if( c == '.' || c == '_' || c == '-')  return true;
+        else if (c == '.' || c == '_' || c == '-')  return true;
 
         else
             return false;
@@ -734,11 +734,11 @@ struct RefScanner {
         bool hasSlash = false;
 
         for (int i = 0; i < n; i++) {
-        
+
             if (s[i] == '/') hasSlash = true;
-        
+
             else if (!isNameChar(s[i])) return false;
-        
+
         }
 
         if (!hasSlash) return n <= 32;
@@ -748,21 +748,21 @@ struct RefScanner {
         int run = 0;                         // length of the current segment
 
         for (int i = 1; i < n; i++) {
-        
+
             if (s[i] == '/') {
 
                 if (run == 0 || run > 32) return false;   // "//" or long name
                 run = 0;
-            
+
             }
 
             else run++;
-        
+
         }
-        
-        bool b =  (run >= 1) && (run <= 32);
+
+        bool b = (run >= 1) && (run <= 32);
         return b;
-    
+
     }
 
 
@@ -773,12 +773,12 @@ struct RefScanner {
         int o = (int)open.length();
         int c = (int)close.length();
 
-        bool opened = false;     
+        bool opened = false;
         int start = 0;           // index where the name begins (just after the opener)
 
         for (int i = 0; i < n; i++) {
 
-			//compare = +ve when text[i] > open[0] , -ve when text[i] < open[0] , 0 when equal
+            //compare = +ve when text[i] > open[0] , -ve when text[i] < open[0] , 0 when equal
             // substr(pos,len) = copies len from start pos
 
 
@@ -806,16 +806,16 @@ struct RefScanner {
 
     }
 
-    static void scanLinks(const string& text, LGArray<string>& out) { 
+    static void scanLinks(const string& text, LGArray<string>& out) {
         scan(text, "[[", "]]", out);
     }
 
-    static void scanEmbeds(const string& text, LGArray<string>& out) { 
+    static void scanEmbeds(const string& text, LGArray<string>& out) {
         scan(text, "{{embed:", "}}", out);
     }
 
 
-	//convert to abs path.... adds folderPath in front of ref if ref is relative
+    //convert to abs path.... adds folderPath in front of ref if ref is relative
     static string toAbsolute(const string& ref, const string& folderPath) {
 
         if (ref[0] == '/') return ref;
