@@ -473,14 +473,14 @@ public:
 
             Commit* p1 = temp->parent1;
             Commit* p2 = temp->parent2;
-
+            table[id] = nullptr;
             delete temp;
 
             if ( p1 && p1->refCount > 0) { --p1->refCount; }
             if (p2 && p2->refCount > 0) { --p2->refCount; }
 
-            if (p1->refCount == 0 && p1) { rr.push(p1->CommitID); }
-            if (p2->refCount == 0 && p2) { rr.push(p2->CommitID); }
+            if (p1 && p1->refCount == 0) { rr.push(p1->CommitID); }
+            if (p2 && p2->refCount == 0) { rr.push(p2->CommitID); }
 
         }
     }
