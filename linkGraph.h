@@ -303,7 +303,7 @@ public:
         ensure(id);
 
         if (verts[id] == nullptr)
-            erts[id] = new Vertex();
+            verts[id] = new Vertex();
 
     }
 
